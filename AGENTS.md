@@ -3,8 +3,10 @@
 Canonical agent instructions for this repository — `CLAUDE.md` simply imports this
 file, so every agent (Claude Code, Copilot, Cursor, Codex, …) reads the same rules.
 
-Agent Skills repository — skills live in `skills/<name>/` (one purpose per skill),
-distributed via the plugin manifest in `.claude-plugin/`.
+Agent Skills repository — skills live in `skills/<name>/` (one purpose per skill).
+This fork is ported to the Pi coding agent: Pi loads them through the
+`package.json` `pi.skills` manifest, and upstream Claude Code distribution via
+`.claude-plugin/` is kept for compatibility. Pi port notes: `docs/pi-port.md`.
 
 ## Commands
 
@@ -28,6 +30,10 @@ distributed via the plugin manifest in `.claude-plugin/`.
 - SKILL.md bodies target 25–150 lines (< 500 is the hard ceiling); long material goes
   to `references/` (linked one level deep); deterministic steps go to `scripts/` with
   non-zero exit on failure.
+- This fork's Pi port keeps commands portable: `<skill-dir>` is the absolute parent
+  of the skill's `location` (defined near each title), never `${CLAUDE_SKILL_DIR}`;
+  user-invoked text follows `/skill:<name>` (never `$ARGUMENTS`); no Claude-only
+  frontmatter (`argument-hint`, `context: fork`, `agent:`).
 - Every added/changed skill updates the README catalog table, `CHANGELOG.md`, and
   its `skills.sh.json` grouping.
 - Publication to skills.sh happens ONLY via the bundled `/publish-repo` skill
@@ -47,7 +53,8 @@ distributed via the plugin manifest in `.claude-plugin/`.
 - Session goal prompt: `.local/PROMPT.md` — personal, created at scaffold time,
   never committed; if it is missing, ask the maintainer for their goal prompt.
 - Hooks: `.claude/hooks/` (SKILL.md write-time validation, bash guard) — wired in
-  `.claude/settings.json`; changes to them get PR-level scrutiny.
+  `.claude/settings.json` for Claude Code; Pi does not run them, so run
+  `make check` manually. Changes to them get PR-level scrutiny.
 - The `add-skill` skill (`.claude/skills/add-skill/`) walks the authoring
   workflow — prefer it over ad-hoc skill writing. The `publish-repo` skill
   (`.claude/skills/publish-repo/`) walks skills.sh deployment.

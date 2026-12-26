@@ -2,10 +2,15 @@
 name: diagram-animate
 description: Animates finished diagrams into explainers and slide decks - reveal in reading order, connectors that draw, a PowerPoint-style build with a focusing camera, a pipeline pan - as SVG, GIF, MP4, or an HTML deck. Use when the user asks to animate a diagram, make a GIF, video, or deck of diagrams, or build it step by step. Not for drawing or reviewing diagrams, UI animation, or screen recordings.
 license: MIT
-argument-hint: <diagram.svg, optionally --preset pipeline>
 ---
 
 # diagram-animate
+
+> **Skill paths in Pi.** In the commands below, `<skill-dir>` is the absolute
+> directory containing this `SKILL.md` (Pi reports it as the parent of the
+> skill's `location`, e.g. `References are relative to …`). Replace
+> `<skill-dir>` literally before running a command; Pi does not substitute
+> variables inside skills.
 
 One animation definition, three outputs. `animate.py` adds CSS keyframes to
 the static SVG (plays in any browser and in a README `<img>`), then
@@ -48,7 +53,7 @@ notes → the accent fills in last → hold.
    Chromium, and ffmpeg (gifsicle optional):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/animate.py" diagram.svg --out diagram.anim.svg \
+   python3 "<skill-dir>/scripts/animate.py" diagram.svg --out diagram.anim.svg \
      --gif diagram.gif --mp4 diagram.mp4 [--preset pipeline --frame-width 1200] \
      [--canvas social|square|wide] [--design-system design-system.md]
    ```
@@ -70,8 +75,8 @@ notes → the accent fills in last → hold.
    slide's build (`--preset auto`: layered architecture builds, cards reveal):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/deck.py" a.anim.svg b.anim.svg --out deck.html
-   python3 "${CLAUDE_SKILL_DIR}/scripts/deck.py" a.svg arch.svg --out deck.html --mp4 talk.mp4
+   python3 "<skill-dir>/scripts/deck.py" a.anim.svg b.anim.svg --out deck.html
+   python3 "<skill-dir>/scripts/deck.py" a.svg arch.svg --out deck.html --mp4 talk.mp4
    ```
 5. **Deliver** the paths, the duration and file sizes. Never commit or push.
 

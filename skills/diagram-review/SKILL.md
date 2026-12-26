@@ -2,10 +2,15 @@
 name: diagram-review
 description: Reviews a diagram or social card - Mermaid, DOT, SVG, or PNG - with lints (syntax, caps, contrast, overlap, tokens), a render, and an analyze-then-judge checklist, returning PASS, FIX, REDRAW, or INCOMPLETE. Use when the user asks to review, critique, check, rate, compare, or fix a diagram, or whether it is readable, neat, faithful to its brief, or AI slop. Not for drawing, UI reviews, or code.
 license: MIT
-argument-hint: <diagram path(s), optionally --brief <path>>
 ---
 
 # diagram-review
+
+> **Skill paths in Pi.** In the commands below, `<skill-dir>` is the absolute
+> directory containing this `SKILL.md` (Pi reports it as the parent of the
+> skill's `location`, e.g. `References are relative to …`). Replace
+> `<skill-dir>` literally before running a command; Pi does not substitute
+> variables inside skills.
 
 Judge diagrams by what a reader sees, in a fixed order. A diagram can compile,
 render, and look polished while inverting a dependency or inventing a service —
@@ -32,8 +37,8 @@ INCOMPLETE (what could not be checked).
 2. **Lint** (stdlib, exit 1 on errors):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/mermaid_lint.py" diagram.mmd      # or README.md (all fences)
-   python3 "${CLAUDE_SKILL_DIR}/scripts/svg_lint.py" illustration.svg     # --diagram for full-size architecture
+   python3 "<skill-dir>/scripts/mermaid_lint.py" diagram.mmd      # or README.md (all fences)
+   python3 "<skill-dir>/scripts/svg_lint.py" illustration.svg     # --diagram for full-size architecture
    ```
 
    SVGs from these skills carry `data-design-system`; the lint then loads the
@@ -53,7 +58,7 @@ INCOMPLETE (what could not be checked).
    DOT after `dot -Tsvg`; SVG directly. PNG is read as is.
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" <file> --out diagram-design/renders/<stem>
+   python3 "<skill-dir>/scripts/render.py" <file> --out diagram-design/renders/<stem>
    ```
 
    `render.py` autodetects rsvg-convert, resvg, cairosvg, ImageMagick,

@@ -7,6 +7,29 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+### Added
+
+- **Pi coding agent port** (fork): root `package.json` with a `pi.skills`
+  manifest so `pi install git:github.com/jbpixel52/diagram-skills` loads all
+  seven skills; `docs/pi-port.md` documents the mapping.
+- `spawn_drawer.py --agent pi` runs the drawer through `pi --print` in a
+  tool-less, session-less, empty temp directory (the default now); `--agent
+  claude` / `codex` remain available through `acpx`.
+
+### Changed
+
+- Skill commands use Pi's `/skill:<name>` form; `illustrate` reads the user text
+  appended after the skill block instead of `$ARGUMENTS` (no substitution in
+  Pi) and runs inline instead of a Claude forked subagent.
+- Bundled script paths use a documented `<skill-dir>` placeholder (the parent of
+  the skill's `location`) instead of `${CLAUDE_SKILL_DIR}`, which Pi does not
+  expand.
+- Removed Claude-only frontmatter (`argument-hint`, `context: fork`, `agent:`)
+  from distributed skills; `disable-model-invocation` stays for `illustrate`.
+- `diagram-review`'s optional second opinion documents the read-only
+  `pi --print --tools read --model <other>` path, keeping `acpx` as an
+  alternative.
+
 ## [0.5.0] - 2026-12-07
 
 Fourteen more diagram kinds, infographic blocks, isometric scenes with a shape

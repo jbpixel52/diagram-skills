@@ -2,10 +2,15 @@
 name: illustration-draw
 description: Draws a minimalist visual from a brief as one SVG in the active design system - architecture diagram with numbered steps, timeline, social card, hero, infographic-style graphic, slide visual - compiled from a JSON spec, then reviewed. Use when the user asks for a visual, illustration, graphic, architecture diagram, timeline, or LinkedIn or X image. Not for Mermaid in Markdown, app icons, or decks.
 license: MIT
-argument-hint: <brief path, or one-line idea + destination>
 ---
 
 # illustration-draw
+
+> **Skill paths in Pi.** In the commands below, `<skill-dir>` is the absolute
+> directory containing this `SKILL.md` (Pi reports it as the parent of the
+> skill's `location`, e.g. `References are relative to …`). Replace
+> `<skill-dir>` literally before running a command; Pi does not substitute
+> variables inside skills.
 
 Produce a visual that reads as designed: one takeaway, specific elements,
 one highlighter, in the active design system. Free-hand SVG from a language model collides once
@@ -76,22 +81,25 @@ inside one fixed budget.
    required entities exceed the archetype's capacity, split the brief or route
    to `mermaid-draw` — dropping a required entity is a fidelity failure, not a
    fix.
-3. **Get the spec from a drawer** — an in-harness subagent, or a separate
-   session through `acpx` (an installed Claude Code or Codex; useful for a
-   different model or another harness). The acpx path, every permission
-   denied, run from an empty temp directory so no project context is loaded:
+3. **Get the spec from a drawer** — a subagent if this Pi session exposes one,
+   or a separate `pi --print` session through `spawn_drawer.py --agent pi`
+   (uses the same model or `--model`; useful for a fresh context). `--agent
+   claude` / `--agent codex` still go through `acpx` when installed. The
+   drawer runs tool-less from an empty temp directory so no project context or
+   files reach it:
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/spawn_drawer.py" --brief diagram-design/<slug>/brief.md \
-     --out-dir diagram-design/<slug> --name <slug> --agent claude      # or --agent codex
+   python3 "<skill-dir>/scripts/spawn_drawer.py" --brief diagram-design/<slug>/brief.md \
+     --out-dir diagram-design/<slug> --name <slug> --agent pi        # or --agent claude / codex
    ```
 
    It writes `<slug>.prompt.md`, `<slug>.spec.json`, and compiles `<slug>.svg`.
-   Exit 3 means `acpx` is not installed: give the prompt file to a subagent (or
-   answer it yourself), save the JSON as `<slug>.spec.json`, then compile:
+   Exit 3 means the drawer runtime is unavailable: give the prompt file to a
+   subagent (or answer it yourself), save the JSON as `<slug>.spec.json`, then
+   compile:
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/build_svg.py" diagram-design/<slug>/<slug>.spec.json --out diagram-design/<slug>/<slug>.svg
+   python3 "<skill-dir>/scripts/build_svg.py" diagram-design/<slug>/<slug>.spec.json --out diagram-design/<slug>/<slug>.svg
    ```
 
    Architecture specs compile with `arch_svg.py SPEC.json --out X.svg` (needs
@@ -129,12 +137,12 @@ inside one fixed budget.
    / `steps`, hub `orbit`, flow `note` / `numerals` / `words`) — see `references/spec-options.md`.
    A capacity ERROR ("does not fit", "needs 2-6 items") means shorten labels or
    remove elements the takeaway does not need; never shrink text.
-4. **Lint and render** with the sibling review scripts (install with
-   `npx skills add Paldom/diagram-skills --skill diagram-review` if missing):
+4. **Lint and render** with the sibling review scripts (if missing, install the
+   Pi package with `pi install git:github.com/jbpixel52/diagram-skills`):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/../diagram-review/scripts/svg_lint.py" diagram-design/<slug>/<slug>.svg  # --diagram for architecture
-   python3 "${CLAUDE_SKILL_DIR}/../diagram-review/scripts/render.py" diagram-design/<slug>/<slug>.svg
+   python3 "<skill-dir>/../diagram-review/scripts/svg_lint.py" diagram-design/<slug>/<slug>.svg  # --diagram for architecture
+   python3 "<skill-dir>/../diagram-review/scripts/render.py" diagram-design/<slug>/<slug>.svg
    ```
 
    Read both PNGs (delivery size and half size). Fix by editing the **spec** and
@@ -171,11 +179,12 @@ and `--allow-network`) are in
   the compiler removed; regenerate from the spec.
 - **Capacity errors usually mean the brief carries more than one point.** Split
   into two cards when cutting would drop something the takeaway needs.
-- `acpx` global flags go before the agent name (`acpx --deny-all ... claude exec`);
-  `spawn_drawer.py` already does this and uses `--cwd` on an empty directory.
-  The adapters must be installed and logged in; nothing is downloaded here.
-  What leaves the machine: the prompt file plus whatever the adapter attaches
-  on its own (session metadata) — to that agent's provider.
+- `--agent pi` runs `pi --print --no-session` with tools, extensions, skills,
+  prompt templates and context files disabled from an empty temp directory;
+  `--agent claude` / `codex` go through `acpx` with `--deny-all --cwd
+  <empty>`. Nothing is downloaded here. What leaves the machine: the prompt
+  file plus whatever Pi or the adapter attaches on its own (session metadata)
+  — to that provider.
 - The drawer prompt asks for content, not compliance — rules live in the compiler
   and the lint, because format-restricted prompts measurably degrade reasoning
   (reference in `references/style-rules.md`).

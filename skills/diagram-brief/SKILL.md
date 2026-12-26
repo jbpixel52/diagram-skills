@@ -2,7 +2,6 @@
 name: diagram-brief
 description: Turns a title or notes into a one-page diagram brief - takeaway, audience, destination, entities, relations - and picks the format (Mermaid, slide-like SVG illustration, or design-tool handoff). Use when the user has an idea for a visual or post but is not sure what format fits, asks mermaid or illustration, which diagram type, or wants a brief first. Not for drawing, reviewing, decks, or charts.
 license: MIT
-argument-hint: <title, notes, or "from this repo">
 ---
 
 # diagram-brief

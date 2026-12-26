@@ -1,0 +1,28 @@
+{
+  "name": "diagram-skills",
+  "version": "0.5.0",
+  "description": "Pi coding agent skills for minimalist technical diagrams: brief, route, compile Mermaid or SVG, review, and animate.",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "agent-skills",
+    "diagram",
+    "mermaid",
+    "svg",
+    "illustration"
+  ],
+  "homepage": "https://github.com/jbpixel52/diagram-skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jbpixel52/diagram-skills.git"
+  },
+  "author": {
+    "name": "Paldom",
+    "url": "https://github.com/Paldom"
+  },
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}

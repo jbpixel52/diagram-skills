@@ -2,10 +2,15 @@
 name: diagram-design-system
 description: Creates and checks the design-system.md that styles every diagram - palette, fonts, radius, borders, a subtle neumorphic lift, icon style, motion - and can derive the tokens from moodboard or reference images, a brand, or a theme. Use when the user wants diagrams on-brand, restyled, themed, or consistent. Not for web or app design systems, UI kits, or drawing a diagram.
 license: MIT
-argument-hint: <moodboard folder, brand notes, or a theme to switch to>
 ---
 
 # diagram-design-system
+
+> **Skill paths in Pi.** In the commands below, `<skill-dir>` is the absolute
+> directory containing this `SKILL.md` (Pi reports it as the parent of the
+> skill's `location`, e.g. `References are relative to …`). Replace
+> `<skill-dir>` literally before running a command; Pi does not substitute
+> variables inside skills.
 
 One file decides how every diagram looks. `design-system.md` holds a
 ```` ```design-tokens ```` JSON block the scripts read and prose (vocabulary,
@@ -52,7 +57,7 @@ token is documented in `references/token-schema.md`.
 2. **From a moodboard, measure before choosing:**
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/derive_palette.py" path/to/moodboard
+   python3 "<skill-dir>/scripts/derive_palette.py" path/to/moodboard
    ```
 
    It samples every image and the first frame of every video: how many are
@@ -73,7 +78,7 @@ token is documented in `references/token-schema.md`.
 4. **Check** — hard errors exit 1 with the failing pair and ratio:
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/design_tokens.py" --check design-system.md
+   python3 "<skill-dir>/scripts/design_tokens.py" --check design-system.md
    ```
 
 5. **Prove the switch.** Render one sample in the default and in the new file

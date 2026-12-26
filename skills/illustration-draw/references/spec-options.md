@@ -154,8 +154,8 @@ Banana Pro), prompting with the design system's ink, canvas, accent and icon
 style:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/gemini_icon.py" "a vector database" --out db.jpg --allow-network
-python3 "${CLAUDE_SKILL_DIR}/scripts/gemini_icon.py" "requests flowing through one gateway" \
+python3 "<skill-dir>/scripts/gemini_icon.py" "a vector database" --out db.jpg --allow-network
+python3 "<skill-dir>/scripts/gemini_icon.py" "requests flowing through one gateway" \
   --kind illustration --out hero.jpg --allow-network --design-system paper-line
 ```
 
@@ -164,9 +164,9 @@ or an object illustration beside a diagram, never as the diagram — use the
 render kinds. The prompt takes the theme's canvas, surface, ink and accent:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/gemini_icon.py" "a database" --kind render \
+python3 "<skill-dir>/scripts/gemini_icon.py" "a database" --kind render \
   --out db.jpg --allow-network --design-system midnight
-python3 "${CLAUDE_SKILL_DIR}/scripts/gemini_icon.py" "an API gateway between apps and services" \
+python3 "<skill-dir>/scripts/gemini_icon.py" "an API gateway between apps and services" \
   --kind render-scene --light rim --out hero.jpg --allow-network
 ```
 

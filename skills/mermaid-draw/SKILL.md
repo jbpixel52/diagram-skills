@@ -2,10 +2,15 @@
 name: mermaid-draw
 description: Draws diagrams-as-code - Mermaid flowchart, sequence, state, ER, class and Graphviz DOT - pinned config, quoted labels, a node cap, a lint-render loop, and one review. Use when the user asks for a mermaid diagram, flowchart, sequence diagram, state machine, ER diagram, or a diagram for a README, docs, or PR. Not for SVG social cards or slide visuals, reviewing a diagram, or picking a format.
 license: MIT
-argument-hint: <what to diagram, or a brief path>
 ---
 
 # mermaid-draw
+
+> **Skill paths in Pi.** In the commands below, `<skill-dir>` is the absolute
+> directory containing this `SKILL.md` (Pi reports it as the parent of the
+> skill's `location`, e.g. `References are relative to …`). Replace
+> `<skill-dir>` literally before running a command; Pi does not substitute
+> variables inside skills.
 
 Write Mermaid (and DOT) that renders on the first try and still reads as a
 diagram, not as arrow soup. LLM Mermaid fails in two separate ways: the parser
@@ -45,7 +50,7 @@ and a deterministic loop around it, inside one fixed budget.
 3. **Write the source** from the template in `references/mermaid-gotchas.md`:
    the `config:` frontmatter pin (`theme: base`, `look: classic`, `layout: dagre`,
    and the design system's `themeVariables` — print them with
-   `python3 "${CLAUDE_SKILL_DIR}/scripts/render_themed.py" --config`, so
+   `python3 "<skill-dir>/scripts/render_themed.py" --config`, so
    GitHub's own renderer matches the exported images), `accTitle`/`accDescr`, alphanumeric ids, every
    label with punctuation in double quotes, specific edge labels (verb +
    payload), ≤ 12 nodes / 20 edges, one `classDef accent` on the element that
@@ -53,12 +58,12 @@ and a deterministic loop around it, inside one fixed budget.
 4. **Lint** (milliseconds, no install):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/../diagram-review/scripts/mermaid_lint.py" diagram.mmd
+   python3 "<skill-dir>/../diagram-review/scripts/mermaid_lint.py" diagram.mmd
    ```
 
-   If the script is missing, install the sibling: `npx skills add
-   Paldom/diagram-skills --skill diagram-review`. Fix every ERROR; keep or
-   justify each WARN.
+   If the script is missing, install the sibling with the Pi package:
+   `pi install git:github.com/jbpixel52/diagram-skills`. Fix every ERROR; keep
+   or justify each WARN.
 5. **Validate with a real parser** when the type is flowchart, sequence, pie,
    class, or state: `npx -y @probelabs/maid@0.0.29 diagram.mmd` (browser-free,
    exit 1 on errors, `--fix` for safe auto-fixes). ER, gantt and other types
@@ -73,8 +78,8 @@ and a deterministic loop around it, inside one fixed budget.
    labels, orthogonal routing unless edges carry labels):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/render_themed.py" diagram.mmd --png [--design-system design-system.md]
-   python3 "${CLAUDE_SKILL_DIR}/scripts/render_themed.py" graph.dot --out graph.png
+   python3 "<skill-dir>/scripts/render_themed.py" diagram.mmd --png [--design-system design-system.md]
+   python3 "<skill-dir>/scripts/render_themed.py" graph.dot --out graph.png
    ```
 
    `--canvas social|square|wide` centres the SVG on 1200×627, 1080×1080 or
@@ -85,7 +90,7 @@ and a deterministic loop around it, inside one fixed budget.
    `~/.cache/diagram-skills/`; ask first). The SVG styles itself with CSS
    variables, so the PNG is rasterized in the system Chrome. For a README that
    GitHub renders, the check is still `mmdc` via
-   `"${CLAUDE_SKILL_DIR}/../diagram-review/scripts/render.py" diagram.mmd`.
+   `"<skill-dir>/../diagram-review/scripts/render.py" diagram.mmd`.
    Read the PNG at both widths. Feed exact parser errors back and fix, counting
    each fix against the budget.
 7. **Review.** Invoke `diagram-review` on the source (and PNG if any) with the

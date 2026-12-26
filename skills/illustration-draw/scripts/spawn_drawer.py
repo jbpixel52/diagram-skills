@@ -2,22 +2,24 @@
 """spawn_drawer.py — ask a frontier model for the illustration *spec*, not the SVG.
 
 Builds a self-contained prompt (brief + house rules + the JSON schema from
-build_svg.py), runs it through `acpx` — the local Agent Client Protocol CLI
-that drives an installed Claude Code or Codex session — with every permission
-denied, and extracts the JSON spec from the reply. The drawer never writes
-files and never touches the repo; this script (the parent) validates the spec
-with build_svg.py and writes the SVG. Only the prompt text leaves the machine,
-to the provider of the chosen agent.
+build_svg.py), runs it through Pi (`--agent pi`, the default: `pi --print`
+with tools, extensions, skills and context files disabled) or through `acpx`
+(the local Agent Client Protocol CLI that drives an installed Claude Code or
+Codex session, with every permission denied), and extracts the JSON spec from
+the reply. The drawer never writes files and never touches the repo; this
+script (the parent) validates the spec with build_svg.py and writes the SVG.
+Only the prompt text leaves the machine, to the provider of the chosen agent.
 
-If `acpx` is not installed the script prints the prompt path and exits 3 so
-the calling agent can run the same prompt itself (in-harness subagent).
+If the chosen runtime is not installed the script prints the prompt path and
+exits 3 so the calling agent can run the same prompt itself (in-harness
+subagent).
 
 Usage:
     python3 spawn_drawer.py --brief BRIEF.md --out-dir DIR --name SLUG
-        [--agent claude|codex] [--model ID] [--timeout 600] [--dry-run]
+        [--agent pi|claude|codex] [--model ID] [--timeout 600] [--dry-run]
 
-The agent session runs with `--cwd` set to an empty temporary directory, so no
-project files or repo instructions are loaded into it.
+The agent session runs in an empty temporary directory, so no project files or
+repo instructions are loaded into it.
 
 Output: `SPEC <path>` and `SVG <path>` lines, then `OK:`; exit 1 on a bad spec.
 """
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -101,11 +104,11 @@ def main() -> int:
     )
     ap.add_argument("--brief", type=Path, required=True, help="brief file (markdown or text)")
     ap.add_argument("--out-dir", type=Path, default=Path("diagram-design"))
-    ap.add_argument("--agent", choices=["claude", "codex"], default="claude")
-    ap.add_argument("--model", help="agent model id (acpx --model)")
+    ap.add_argument("--agent", choices=["pi", "claude", "codex"], default="pi")
+    ap.add_argument("--model", help="agent model id (Pi --model or acpx --model)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--name", default="illustration", help="output file stem")
-    ap.add_argument("--dry-run", action="store_true", help="write the prompt, do not call acpx")
+    ap.add_argument("--dry-run", action="store_true", help="write the prompt, do not run an agent")
     ap.add_argument("--design-system", help="design-system.md to compile with")
     args = ap.parse_args()
 
@@ -129,35 +132,74 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    acpx = shutil.which("acpx")
-    if not acpx:
-        print(
-            "NOTE: acpx is not installed (npm i -g acpx); run the prompt above in a subagent yourself, "
-            "save its JSON as <name>.spec.json, then: python3 build_svg.py <name>.spec.json --out <name>.svg",
-            file=sys.stderr,
-        )
-        return 3
-    with tempfile.TemporaryDirectory(prefix="drawer-") as empty:
-        cmd = [
-            acpx,
-            "--deny-all",
-            "--cwd",
-            empty,  # an empty directory: no project context reaches the drawer
-            "--timeout",
-            str(args.timeout),
-            "--format",
-            "text",
-        ]
-        if args.model:
-            cmd += ["--model", args.model]
-        cmd += [args.agent, "exec", "-f", str(prompt_path.resolve())]
-        try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=args.timeout + 60, check=False
+    if args.agent == "pi":
+        pi_bin = shutil.which("pi")
+        if not pi_bin:
+            print(
+                "NOTE: pi is not on PATH; run the prompt above in a subagent yourself, "
+                "save its JSON as <name>.spec.json, then: python3 build_svg.py <name>.spec.json --out <name>.svg",
+                file=sys.stderr,
             )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            print(f"ERROR: acpx failed: {exc}", file=sys.stderr)
-            return 1
+            return 3
+        with tempfile.TemporaryDirectory(prefix="drawer-") as empty:
+            cmd = [
+                pi_bin,
+                "--print",
+                "--no-session",
+                "--no-tools",
+                "--no-extensions",
+                "--no-skills",
+                "--no-prompt-templates",
+                "--no-context-files",
+                "--no-mcp",
+            ]
+            if args.model:
+                cmd += ["--model", args.model]
+            env = {**os.environ, "PI_SKIP_VERSION_CHECK": "1"}
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    input=prompt,
+                    capture_output=True,
+                    text=True,
+                    timeout=args.timeout + 60,
+                    cwd=empty,  # an empty directory: no project context reaches the drawer
+                    env=env,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                print(f"ERROR: pi drawer failed: {exc}", file=sys.stderr)
+                return 1
+    else:
+        acpx = shutil.which("acpx")
+        if not acpx:
+            print(
+                "NOTE: acpx is not installed (npm i -g acpx); run the prompt above in a subagent yourself, "
+                "save its JSON as <name>.spec.json, then: python3 build_svg.py <name>.spec.json --out <name>.svg",
+                file=sys.stderr,
+            )
+            return 3
+        with tempfile.TemporaryDirectory(prefix="drawer-") as empty:
+            cmd = [
+                acpx,
+                "--deny-all",
+                "--cwd",
+                empty,  # an empty directory: no project context reaches the drawer
+                "--timeout",
+                str(args.timeout),
+                "--format",
+                "text",
+            ]
+            if args.model:
+                cmd += ["--model", args.model]
+            cmd += [args.agent, "exec", "-f", str(prompt_path.resolve())]
+            try:
+                proc = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=args.timeout + 60, check=False
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                print(f"ERROR: acpx failed: {exc}", file=sys.stderr)
+                return 1
     reply = proc.stdout
     (args.out_dir / f"{args.name}.reply.txt").write_text(
         reply + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8"

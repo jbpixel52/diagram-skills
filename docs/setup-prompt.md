@@ -1,13 +1,14 @@
 # Setup prompt: run the pipeline on a batch of ideas
 
-Paste this as a `/goal` in Claude Code (or as the prompt of a headless `acpx`
-session) after installing the skills. Fill the bracketed parts. Under 4000
+Paste this as the prompt of a headless `pi --print` session (or a Claude Code
+`/goal`) after installing the skills. Fill the bracketed parts. Under 4000
 characters; nothing in it commits or pushes.
 
 ```text
-/goal Produce one reviewed visual for each idea below, using the diagram-skills pipeline, until every idea has a PASS verdict or a documented handoff. Never git commit or push; leave files in the working tree.
+Produce one reviewed visual for each idea below, using the diagram-skills pipeline, until every idea has a PASS verdict or a documented handoff. Never git commit or push; leave files in the working tree.
 
-Install first if any skill is missing: `npx skills add Paldom/diagram-skills`.
+Install first if any skill is missing: `pi install git:github.com/jbpixel52/diagram-skills`
+(or `npx skills add jbpixel52/diagram-skills -a pi`).
 
 Ideas (one per line; destination in brackets):
 - [LinkedIn] <takeaway or title>
@@ -30,7 +31,7 @@ Rules:
 Definition of Done: every idea has a row in SUMMARY.md with PASS or a handoff; every SVG passes `svg_lint.py` with 0 errors; every Mermaid block passes `mermaid_lint.py` with 0 errors; zero commits.
 ```
 
-Verified commands in this prompt: `npx skills add Paldom/diagram-skills`
-installs all five skills (skills CLI 1.5.19); the skill names match the folders
+Verified commands in this prompt: `pi install git:github.com/jbpixel52/diagram-skills`
+installs all seven skills as a Pi package; the skill names match the folders
 under `skills/`; `svg_lint.py` and `mermaid_lint.py` are the scripts
 `diagram-review` runs (see its SKILL.md for the invocation).

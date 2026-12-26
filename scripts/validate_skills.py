@@ -564,7 +564,9 @@ INSTALL_RE = re.compile(r"npx\s+skills(?:@\S+)?\s+add\s+\S+")
 # Requirement: examples show what a *user* types. A script that lives inside a
 # skill is implementation detail — matched precisely so ordinary repo commands
 # (`make check`, `scripts/validate_skills.py`) stay legal.
-SKILL_SCRIPT_RE = re.compile(r"skills/[A-Za-z0-9_-]+/scripts/\S+|\$\{?CLAUDE_SKILL_DIR\}?")
+SKILL_SCRIPT_RE = re.compile(
+    r"skills/[A-Za-z0-9_-]+/scripts/\S+|\$\{?CLAUDE_SKILL_DIR\}?|<skill-dir>"
+)
 STEP_RE = re.compile(r"^\s*\d+\.\s+(?:\*\*\[(?P<marker>[^\]]*)\]\*\*)?")
 STEP_MARKERS = ("Required", "Optional", "Afterward")
 SKILL_LINK_RE = re.compile(r"\]\(\s*(?:\./)?skills/([A-Za-z0-9_-]+)/?\s*\)")

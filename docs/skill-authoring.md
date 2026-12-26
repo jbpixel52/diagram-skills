@@ -35,11 +35,16 @@ Useful optional fields: `argument-hint` (slash-command placeholder),
 `disable-model-invocation: true` (side-effect skills: deploy, release — slash-only),
 `user-invocable: false` (background knowledge, hidden from the `/` menu),
 `allowed-tools` (least privilege; treat as best-effort, not a security boundary),
-`context: fork` + `agent` (run isolated in a subagent), `model` / `effort` (route
-mechanical skills cheaper). Keep frontmatter under ~20 lines; nest extras under
-`metadata:`. Reference bundled scripts/files via `${CLAUDE_SKILL_DIR}` (e.g.
-`python3 "${CLAUDE_SKILL_DIR}/scripts/check.py"`) so paths resolve regardless of
-the working directory or install location; `${CLAUDE_PROJECT_DIR}` for repo files.
+`model` / `effort` (Claude Code routing; Pi ignores them), `metadata`. Pi also
+reads `license`, `compatibility` and `disable-model-invocation`. Keep
+frontmatter under ~20 lines; nest extras under `metadata:`. This fork strips
+Claude-only `argument-hint`, `context: fork` and `agent:` from distributed
+skills: Pi has no `$ARGUMENTS` substitution (arguments follow `/skill:name` as
+the user message) and does not fork skills. Reference bundled scripts/files via
+the `<skill-dir>` placeholder (e.g. `python3 "<skill-dir>/scripts/check.py"`)
+and define it once near the title as the absolute parent directory of this
+SKILL.md — Pi reports it as `References are relative to …` and does not expand
+`${CLAUDE_SKILL_DIR}` or other variables inside skills.
 
 ## The description is the activation API
 
@@ -121,7 +126,9 @@ Recommended order — aggressive H2/H3 structure, no long prose walls:
 6. Pointers to `references/` and `scripts/`
 
 Write instructions as imperatives to the agent. Move volatile, time-sensitive facts
-out of the body (they decay). Support `$ARGUMENTS` if the skill takes slash args.
+out of the body (they decay). For a user-invoked skill in Pi, read the text the
+user appended after `/skill:<name>`; do not write `$ARGUMENTS`, which Pi does not
+expand.
 
 ## Progressive disclosure
 

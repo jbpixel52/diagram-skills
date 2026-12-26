@@ -6,7 +6,9 @@
 
 Agent skills that turn a title, a few notes, or a hot take into a minimalist technical diagram — the right format for the destination, no AI slop, checked before it reaches you.
 
-[![CI](https://github.com/Paldom/diagram-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Paldom/diagram-skills/actions/workflows/ci.yml)
+**This fork is ported to the [Pi coding agent](https://pi.dev)** (`/skill:<name>` commands, `pi install` package, `pi --print` drawer). See [docs/pi-port.md](docs/pi-port.md) for the port notes and upstream [Paldom/diagram-skills](https://github.com/Paldom/diagram-skills) for the original.
+
+[![CI](https://github.com/jbpixel52/diagram-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/jbpixel52/diagram-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/diagram-skills)](https://skills.sh/Paldom/diagram-skills)
 
@@ -198,14 +200,19 @@ charts, charts of real datasets, …) are routed to
 
 ## Quick start
 
+Install as a Pi package straight from this fork:
+
 ```bash
-npx skills add Paldom/diagram-skills
+pi install git:github.com/jbpixel52/diagram-skills
 ```
 
-Then either give your agent the whole job:
+Or from a local checkout: `pi install ./diagram-skills` (or the Agent Skills
+CLI: `npx skills add jbpixel52/diagram-skills -a pi`).
+
+Then either give Pi the whole job:
 
 ```text
-/illustrate LinkedIn visual: gateways should only do auth, rate limiting and routing
+/skill:illustrate LinkedIn visual: gateways should only do auth, rate limiting and routing
 ```
 
 or ask for one step in plain English and the matching skill activates on its description:
@@ -217,15 +224,16 @@ make a social card for my article on cache invalidation
 is docs/architecture.svg readable, or too busy?
 ```
 
-What you need on the machine: Python 3 (the scripts are stdlib-only). Optional, used
-when present: Graphviz `dot` (architecture diagrams, styled DOT), an SVG
-rasterizer (`rsvg-convert`, `resvg`, Chrome, or macOS QuickLook) to look at
-renders, Node ≥ 22.12 + Chrome + ffmpeg for beautiful-mermaid exports and
-GIF/MP4 animation, `mmdc` for GitHub-faithful Mermaid renders, and
-[`acpx`](https://github.com/openclaw/acpx) with a logged-in Claude Code or Codex
-to draw in a separate model session. npm packages are pinned by lockfile and
-installed only when you pass `--allow-install`; nothing is sent to hosted
-renderers.
+What you need on the machine: the Pi coding agent (tested with 1.10.0) and
+Python 3 (the scripts are stdlib-only). Optional, used when present: Graphviz
+`dot` (architecture diagrams, styled DOT), an SVG rasterizer (`rsvg-convert`,
+`resvg`, Chrome, or macOS QuickLook) to look at renders, Node ≥ 22.12 + Chrome
++ ffmpeg for beautiful-mermaid exports and GIF/MP4 animation, `mmdc` for
+GitHub-faithful Mermaid renders, and [`acpx`](https://github.com/openclaw/acpx)
+with a logged-in Claude Code or Codex for the optional `--agent claude|codex`
+drawer sessions. By default the drawer runs through `pi --print` itself, in a
+tool-less throwaway session. npm packages are pinned by lockfile and installed
+only when you pass `--allow-install`; nothing is sent to hosted renderers.
 
 ### Optional: rendered 3D images
 
@@ -260,30 +268,30 @@ only the prompt, and the JPEG carries Google's SynthID watermark.
 ### Other ways to install
 
 ```bash
-npx skills add Paldom/diagram-skills -a codex -a pi   # target specific agents
-gh skill install Paldom/diagram-skills                # GitHub CLI >= 2.90
+pi install ./diagram-skills                                # local checkout
+npx skills add jbpixel52/diagram-skills -a pi               # Agent Skills CLI → ~/.agents/skills
 ```
 
-```text
-/plugin marketplace add Paldom/diagram-skills
-/plugin install diagram-skills@diagram-skills
-```
+The Agent Skills CLI runs external registry audits and currently blocks
+`mermaid-draw` upstream (`[SKILLS_AUDIT_BLOCKED]`); `pi install` does not run
+that audit. Add `-a claude-code` to the CLI if you also want the skills in
+Claude Code; the `.claude-plugin/` manifests are kept from upstream.
 
 ## Skills
 
 | Skill | Ask it when | Invoke |
 | --- | --- | --- |
-| [illustrate](skills/illustrate/) | You have an idea and want the finished visual: brief → format → drawn in a subagent → reviewed | `/illustrate <idea>` |
-| [diagram-brief](skills/diagram-brief/) | "which diagram format fits…", "should this be mermaid or an illustration?", "brief a visual for…" | `/diagram-brief` |
-| [mermaid-draw](skills/mermaid-draw/) | "add a flowchart to the README", "sequence diagram of the login flow", "DOT graph of the dependencies" | `/mermaid-draw` |
-| [illustration-draw](skills/illustration-draw/) | "social card for my article", "infographic of our adoption numbers", "isometric scene of the platform", "LinkedIn image comparing REST and gRPC" | `/illustration-draw` |
-| [diagram-review](skills/diagram-review/) | "is this diagram readable?", "critique docs/arch.svg", "does this look like AI slop?" | `/diagram-review` |
-| [diagram-design-system](skills/diagram-design-system/) | "make our diagrams on-brand", "design system from my moodboard folder", "switch to the coral theme" | `/diagram-design-system` |
-| [diagram-animate](skills/diagram-animate/) | "animate this diagram as a GIF", "camera pan across the pipeline", "MP4 of the flow step by step" | `/diagram-animate` |
+| [illustrate](skills/illustrate/) | You have an idea and want the finished visual: brief → format → draw (drawer or inline) → reviewed | `/skill:illustrate <idea>` |
+| [diagram-brief](skills/diagram-brief/) | "which diagram format fits…", "should this be mermaid or an illustration?", "brief a visual for…" | `/skill:diagram-brief` |
+| [mermaid-draw](skills/mermaid-draw/) | "add a flowchart to the README", "sequence diagram of the login flow", "DOT graph of the dependencies" | `/skill:mermaid-draw` |
+| [illustration-draw](skills/illustration-draw/) | "social card for my article", "infographic of our adoption numbers", "isometric scene of the platform", "LinkedIn image comparing REST and gRPC" | `/skill:illustration-draw` |
+| [diagram-review](skills/diagram-review/) | "is this diagram readable?", "critique docs/arch.svg", "does this look like AI slop?" | `/skill:diagram-review` |
+| [diagram-design-system](skills/diagram-design-system/) | "make our diagrams on-brand", "design system from my moodboard folder", "switch to the coral theme" | `/skill:diagram-design-system` |
+| [diagram-animate](skills/diagram-animate/) | "animate this diagram as a GIF", "camera pan across the pipeline", "MP4 of the flow step by step" | `/skill:diagram-animate` |
 
 ## How they compose
 
-`/illustrate` runs the engines in order; each also works alone.
+`/skill:illustrate` runs the engines in order; each also works alone.
 
 1. **[Required]** `diagram-brief` writes the takeaway, the few entities, and the
    route: Markdown destinations get Mermaid, feeds and slides get a compiled
@@ -307,7 +315,7 @@ motion) and the prose rules; every renderer, the lint and the animator read
 it. Point at another file and everything restyles on the next render:
 
 ```text
-/diagram-design-system build our diagram design system from ./moodboard
+/skill:diagram-design-system build our diagram design system from ./moodboard
 draw the architecture of the agent gateway using ./brand/design-system.md
 ```
 
@@ -381,22 +389,23 @@ only the tokens you need — a brand variant is often six lines:
 
 Save it as `themes/acme.md` in your project (or in `~/.config/diagram-skills/themes/`,
 or any folder listed in `$DIAGRAM_THEMES`) and it resolves by name like the
-built-in ones. Or ask for it: `/diagram-design-system make a theme from ./moodboard`
+built-in ones. Or ask for it: `/skill:diagram-design-system make a theme from ./moodboard`
 measures a moodboard folder and writes the file for you. Every theme is checked on
 load — unknown keys and text below WCAG 4.5:1 contrast are errors, not warnings.
 
-A paste-ready `/goal` that runs the pipeline over a batch of ideas is in
+A paste-ready batch prompt that runs the pipeline over several ideas is in
 [docs/setup-prompt.md](docs/setup-prompt.md).
 
 ## Repository structure
 
 ```
 skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/ + references/)
-docs/                    # authoring guide, eval methodology, README standard, deployment, setup prompt
+docs/                    # authoring guide, eval methodology, README standard, deployment, setup prompt, Pi port notes
 scripts/                 # the gate: validator, eval scorer, self-checks
+package.json            # Pi package manifest (pi.skills -> ./skills) + keywords pi-package
 skills.sh.json           # skills.sh repo-page customization (groupings)
-.claude/                 # agentic dev setup: hooks + bundled add-skill / publish-repo skills
-.claude-plugin/          # plugin + marketplace manifests (makes this repo installable)
+.claude/                 # Claude Code dev setup: hooks + bundled add-skill / publish-repo skills
+.claude-plugin/          # upstream Claude plugin + marketplace manifests (kept for compatibility)
 .local/                  # gitignored working area: sources, research, PROMPT.md
 ```
 

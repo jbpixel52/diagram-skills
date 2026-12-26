@@ -1,5 +1,9 @@
 # Deploying to skills.sh
 
+> Upstream deployment notes (Paldom/diagram-skills). This fork is distributed to Pi
+> with `pi install git:github.com/jbpixel52/diagram-skills`; see
+> [pi-port.md](pi-port.md) for the port details.
+
 [skills.sh](https://skills.sh) is the open Agent Skills ecosystem: a public
 catalogue, install CLI (`npx skills add`), leaderboard, and security-audit
 surface. There is **no publish command** — "deploying" means making this

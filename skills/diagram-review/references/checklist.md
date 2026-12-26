@@ -84,18 +84,24 @@ Hard cap: three fix iterations. Report what remains rather than looping.
 
 ## Second opinion (optional, different model)
 
-Reviewing your own drawing is unreliable. When `acpx` is installed, ask a
-different model to run Pass A and Pass C on the PNG and to **rank** candidates
-if there are several — never to score them. Reads must be allowed or the model
-cannot open the image; nothing else is permitted:
+Reviewing your own drawing is unreliable. When Pi is available, ask a different
+model (via `--model`) to run Pass A and Pass C on the PNG and to **rank**
+candidates if there are several — never to score them. Reads must be allowed
+or the model cannot open the image; nothing else is permitted:
 
 ```bash
+# Pi: read-only, throwaway session, prompt in a file (never splice user text)
+pi --print --no-session --no-context-files --no-extensions --no-skills \
+  --tools read --model <other-model> "$(cat ask.md)"
+
+# Or via acpx with Claude Code / Codex installed:
 acpx --approve-reads --timeout 300 --format text codex exec \
   "Open <path.png>. First transcribe every text run and count the boxes and arrows. \
    Then answer yes/no for each line of this checklist: <paste Pass C>. \
    Return findings only, each tied to a visible fact."
 ```
 
-Accept the reply only if its transcription matches the render — a reply with no
+`ask.md` holds the same ask with the PNG path and Pass C pasted in. Accept the
+reply only if its transcription matches the render — a reply with no
 transcription did not see the pixels. The image and the checklist leave the
-machine, to the provider of that agent.
+machine, to the provider of that model.
